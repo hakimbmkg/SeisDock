@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  sc7-node:
+    platform: linux/amd64
+    # build: .
+    image: seismodock-disertasi-v1
+    container_name: seiscomp7_node
+    user: "1000:1000"
+    tty: true
+    environment:
+      - SEISCOMP_DB_HOST=db
+      - SEISCOMP_DB_NAME=seiscomp
+      - SEISCOMP_DB_USER=sysop
+      - SEISCOMP_DB_PASSWORD=sysop
+      - USER=sysop
+    volumes:
+      - ./data:/data
+      - sc_etc:/opt/seiscomp/etc
+      - sc_var:/opt/seiscomp/var
+    ports:
+      - "8888:8888" # Jupyter
+      - "5901:5901" # VNC Port (Display :1)
+    networks:
+      - sc_net
+    depends_on:
+      - db
+
+  # Service DB tetap sama...
+  db:
+    platform: linux/amd64
+    image: mariadb:10.11
+    container_name: seiscomp7_db
+    command: --transaction-isolation=READ-COMMITTED --binlog-format=ROW
+    environment:
+      - MARIADB_ROOT_PASSWORD=root
+      - MARIADB_DATABASE=seiscomp
+      - MARIADB_USER=sysop
+      - MARIADB_PASSWORD=sysop
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - sc_net
+
+volumes:
+  db_data:
+  sc_etc:
+  sc_var:
+
+networks:
+  sc_net:
+    driver: bridge
